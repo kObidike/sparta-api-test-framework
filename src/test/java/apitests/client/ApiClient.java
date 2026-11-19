@@ -18,13 +18,23 @@ public class ApiClient {
     }
 
     public Response login() {
+        return login(ApiConfig.username(), ApiConfig.password());
+    }
+
+    public Response login(String username, String password) {
         Map<String, String> credentials = Map.of(
-                "username", ApiConfig.username(),
-                "password", ApiConfig.password()
+                "username", username,
+                "password", password
         );
 
         return newRequest()
                 .body(credentials)
+                .post("/Auth/login");
+    }
+
+    public Response loginWithoutCredentials() {
+        return newRequest()
+                .body(Map.<String, String>of())
                 .post("/Auth/login");
     }
 
