@@ -395,6 +395,51 @@ public class SpartanSteps {
         requestBody.put(fieldName, uniqueNameOfLength(length));
         context.setSpartanTestData(requestBody);
     }
+    @Given("I set {string} to the string {string}")
+    public void iSetFieldToStringValue(String fieldName, String value) {
+        if (!fieldName.equals("graduated")) {
+            throw new IllegalArgumentException(
+                    "This invalid-type step currently supports graduated only"
+            );
+        }
+
+        JsonNode currentData = context.getSpartanTestData();
+        assertNotNull(currentData, "No Spartan test data was loaded");
+
+        ObjectNode requestBody = (ObjectNode) currentData.deepCopy();
+        requestBody.put(fieldName, value);
+        context.setSpartanTestData(requestBody);
+    }
+
+    @Given("I set the course reference to a non-existent ID")
+    public void iSetCourseReferenceToANonExistentId() {
+        JsonNode currentData = context.getSpartanTestData();
+        assertNotNull(currentData, "No Spartan test data was loaded");
+
+        ObjectNode requestBody = (ObjectNode) currentData.deepCopy();
+        JsonNode courseNode = requestBody.get("course");
+
+        assertNotNull(courseNode, "The test record has no course object");
+        assertTrue(courseNode.isObject(), "The course field must be a JSON object");
+
+        ObjectNode course = (ObjectNode) courseNode;
+        course.put("id", 999999);
+        course.put("name", "Nonexistent Course");
+        requestBody.put("courseId", 999999);
+
+        context.setSpartanTestData(requestBody);
+    }
+    @Given("I set the course field to null and courseId to {int}")
+    public void iSetCourseFieldToNullAndCourseId(int courseId) {
+        JsonNode currentData = context.getSpartanTestData();
+        assertNotNull(currentData, "No Spartan test data was loaded");
+
+        ObjectNode requestBody = (ObjectNode) currentData.deepCopy();
+        requestBody.putNull("course");
+        requestBody.put("courseId", courseId);
+
+        context.setSpartanTestData(requestBody);
+    }
 
     @Then("a Spartan matching those test names is {string}")
     public void aSpartanMatchingThoseTestNamesIs(String expectedOutcome) {

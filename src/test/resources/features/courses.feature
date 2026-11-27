@@ -1,10 +1,11 @@
 Feature: Course requests
 
-  Scenario: Request the course list without authentication
+  Scenario: Course list rejects a request without authentication
     When I request the course list without authentication
     Then an API response is received
     And no authentication token is stored
-    And the API response status is 200
+    And the API response status is 401
+    And the response content type is JSON
 
   @authenticated
   Scenario: Course list returns a collection with expected field types
@@ -43,10 +44,3 @@ Feature: Course requests
     Then the API response status is 400
     And the response content type is JSON
     And the validation error identifies the id field
-
-  Scenario: Course list remains callable without authentication
-    When I request the course list without authentication
-    Then an API response is received
-    And no authentication token is stored
-    And the API response status is 200
-    And the response content type is JSON

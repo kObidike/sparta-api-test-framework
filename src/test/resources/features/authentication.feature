@@ -12,6 +12,6 @@ Feature: Authentication
     When I submit login without credentials
     Then the login response status is 400
 
-  Scenario: Protected endpoint behavior with an invalid token
+  Scenario: Protected endpoint rejects an invalid token
     When I request courses with an invalid token
-    Then the API response status is 200
+    Then the API response status is 401

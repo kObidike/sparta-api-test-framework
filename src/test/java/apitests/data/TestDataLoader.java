@@ -9,23 +9,40 @@ import java.io.UncheckedIOException;
 
 public class TestDataLoader {
 
-    private static final String RESOURCE_PATH = "testdata/spartans.json";
+    private static final String DEFAULT_RESOURCE_PATH =
+            "testdata/spartans.json";
 
+    private final String resourcePath;
     private final ObjectMapper objectMapper = new ObjectMapper();
+
+    public TestDataLoader() {
+        this(DEFAULT_RESOURCE_PATH);
+    }
+
+    public TestDataLoader(String resourcePath) {
+        if (resourcePath == null || resourcePath.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Resource path must not be blank"
+            );
+        }
+
+        this.resourcePath = resourcePath;
+    }
 
     public JsonNode getSpartanByName(String name) {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException(
-                    "Record name must not be blank");
+                    "Record name must not be blank"
+            );
         }
 
         try (InputStream input = getClass()
                 .getClassLoader()
-                .getResourceAsStream(RESOURCE_PATH)) {
+                .getResourceAsStream(resourcePath)) {
 
             if (input == null) {
                 throw new IllegalStateException(
-                        "Test data resource not found: " + RESOURCE_PATH
+                        "Test data resource not found: " + resourcePath
                 );
             }
 

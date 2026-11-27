@@ -95,3 +95,28 @@ Feature: Spartan requests
       | missingField | errorField |
       | firstName    | FirstName  |
       | lastName     | LastName   |
+
+  @authenticated
+  Scenario: String value for graduated is rejected without creating a Spartan
+    Given I load the "post500Observed" Spartan test record with unique names
+    And I set "graduated" to the string "false"
+    When I submit the Spartan creation request
+    Then the create response status is 400
+    And a Spartan matching those test names is "not found"
+
+  @authenticated
+  Scenario: Nonexistent course reference is rejected without creating a Spartan
+    Given I load the "post500Observed" Spartan test record with unique names
+    And I set the course reference to a non-existent ID
+    When I submit the Spartan creation request
+    Then the create response status is 400
+    And a Spartan matching those test names is "not found"
+
+  @authenticated
+  Scenario: Null Course is rejected as a required field
+    Given I load the "post500Observed" Spartan test record with unique names
+    And I set the course field to null and courseId to 999999
+    When I submit the Spartan creation request
+    Then the create response status is 400
+    And the validation error identifies the "Course" field
+    And a Spartan matching those test names is "not found"
