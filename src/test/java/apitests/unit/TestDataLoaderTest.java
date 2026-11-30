@@ -40,7 +40,7 @@ public class TestDataLoaderTest {
     @Test
     void throwsWhenDataFileIsMissing() {
         String path = "testdata/no-such-file.json";
-        TestDataLoader loader = new TestDataLoader(path);
+        TestDataLoader loader = TestDataLoader.fromResourcePath(path);
 
         IllegalStateException exception = assertThrows(
                 IllegalStateException.class,
@@ -55,8 +55,9 @@ public class TestDataLoaderTest {
 
     @Test
     void throwsWhenDataFileContainsMalformedJson() {
-        TestDataLoader loader =
-                new TestDataLoader("testdata/bad-spartans.json");
+        TestDataLoader loader = TestDataLoader.fromResourcePath(
+                "testdata/bad-spartan.json"
+        );
 
         UncheckedIOException exception = assertThrows(
                 UncheckedIOException.class,
@@ -65,6 +66,83 @@ public class TestDataLoaderTest {
 
         assertEquals(
                 "Could not read Spartan test data",
+                exception.getMessage()
+        );
+    }
+
+    @Test
+    void rejectsNullOrBlankResourcePath() {
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> TestDataLoader.fromResourcePath(null)
+        );
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> TestDataLoader.fromResourcePath(" ")
+        );
+    }
+
+    @Test
+    void rejectsNullOrBlankRecordName() {
+        TestDataLoader loader = new TestDataLoader();
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> loader.getSpartanByName(null)
+        );
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> loader.getSpartanByName(" ")
+        );
+    }
+
+    @Test
+    void rejectsAnEmptyDataFile() {
+        TestDataLoader loader = TestDataLoader.fromResourcePath(
+                "testdata/empty-spartans.json"
+        );
+
+        IllegalStateException exception = assertThrows(
+                IllegalStateException.class,
+                () -> loader.getSpartanByName("anyRecord")
+        );
+
+        assertEquals(
+                "Test data must be a JSON object keyed by record name",
+                exception.getMessage()
+        );
+    }
+
+    @Test
+    void rejectsADataFileWhoseRootIsNotAnObject() {
+        TestDataLoader loader = TestDataLoader.fromResourcePath(
+                "testdata/array-root.json"
+        );
+
+        IllegalStateException exception = assertThrows(
+                IllegalStateException.class,
+                () -> loader.getSpartanByName("anyRecord")
+        );
+
+        assertEquals(
+                "Test data must be a JSON object keyed by record name",
+                exception.getMessage()
+        );
+    }
+
+    @Test
+    void rejectsANamedRecordThatIsNotAnObject() {
+        TestDataLoader loader = TestDataLoader.fromResourcePath(
+                "testdata/non-object-record.json"
+        );
+
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> loader.getSpartanByName("notAnObject")
+        );
+
+        assertEquals(
+                "No Spartan test record named: notAnObject",
                 exception.getMessage()
         );
     }

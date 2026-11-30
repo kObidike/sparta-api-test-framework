@@ -19,7 +19,11 @@ public class TestDataLoader {
         this(DEFAULT_RESOURCE_PATH);
     }
 
-    public TestDataLoader(String resourcePath) {
+    public static TestDataLoader fromResourcePath(String resourcePath) {
+        return new TestDataLoader(resourcePath);
+    }
+
+    private TestDataLoader(String resourcePath) {
         if (resourcePath == null || resourcePath.isBlank()) {
             throw new IllegalArgumentException(
                     "Resource path must not be blank"
