@@ -25,7 +25,7 @@ jobs:
           cache: maven
 
       - name: Compile, run unit tests, and generate coverage
-        run: mvn --batch-mode verify
+        run: bash ./mvnw --batch-mode verify
 
       - name: Save test and JaCoCo reports
         if: always()
