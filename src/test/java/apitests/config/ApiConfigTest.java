@@ -6,7 +6,7 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class ApiConfigTest {
 
@@ -98,7 +98,39 @@ public class ApiConfigTest {
                         : configuredBaseUrl;
 
         assertEquals(expectedBaseUrl, ApiConfig.baseUrl());
-        assertFalse(ApiConfig.username().isBlank(), "API_USERNAME must be set");
-        assertFalse(ApiConfig.password().isBlank(), "API_PASSWORD must be set");
+
+        String configuredUsername = System.getenv("API_USERNAME");
+        if (configuredUsername == null || configuredUsername.isBlank()) {
+            IllegalStateException exception = assertThrows(
+                    IllegalStateException.class,
+                    () -> ApiConfig.username()
+            );
+            assertEquals(
+                    "Required environment variable is missing: API_USERNAME",
+                    exception.getMessage()
+            );
+        } else {
+            assertTrue(
+                    configuredUsername.equals(ApiConfig.username()),
+                    "ApiConfig.username() should read API_USERNAME"
+            );
+        }
+
+        String configuredPassword = System.getenv("API_PASSWORD");
+        if (configuredPassword == null || configuredPassword.isBlank()) {
+            IllegalStateException exception = assertThrows(
+                    IllegalStateException.class,
+                    () -> ApiConfig.password()
+            );
+            assertEquals(
+                    "Required environment variable is missing: API_PASSWORD",
+                    exception.getMessage()
+            );
+        } else {
+            assertTrue(
+                    configuredPassword.equals(ApiConfig.password()),
+                    "ApiConfig.password() should read API_PASSWORD"
+            );
+        }
     }
 }
