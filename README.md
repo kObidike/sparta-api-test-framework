@@ -19,7 +19,7 @@ flowchart LR
 ## Requirements
 
 - Git
-- Java 21
+- Java 21, with `java` available on `PATH`
 - Docker Desktop and access to the course-provided Sparta Academy API container or Dockerfile
 - Maven is not required; the Maven Wrapper downloads and uses Maven 3.10.2
 
@@ -71,19 +71,66 @@ export API_PASSWORD="<your-test-password>"
 
 ## Run the tests
 
-Run unit tests and generate the JaCoCo coverage report:
+Run the unit tests and create JaCoCo execution data. In IntelliJ, use the Maven window to run `clean` and then `verify`. Or use the Maven Wrapper from the project root:
+
+**Windows PowerShell**
 
 ```powershell
 .\mvnw.cmd --batch-mode clean verify
 ```
 
+**macOS or Linux**
+
+```bash
+./mvnw --batch-mode clean verify
+```
+
+### Generate the JaCoCo helper report
+
+The helper classes measured by this report are in `src/test/java` and compile to `target/test-classes`. The default Maven JaCoCo report does not include these test classes, so use JaCoCo’s command-line report with the class files listed below. Run this after `clean verify`, which creates `target/jacoco.exec`.
+
+**Windows PowerShell**
+
+```powershell
+Invoke-WebRequest -Uri "https://repo.maven.apache.org/maven2/org/jacoco/org.jacoco.cli/0.8.16/org.jacoco.cli-0.8.16-nodeps.jar" -OutFile "target/jacococli-0.8.16-nodeps.jar" -UseBasicParsing
+
+java -jar "target/jacococli-0.8.16-nodeps.jar" report "target/jacoco.exec" `
+  --classfiles "target/test-classes/apitests/config/ApiConfig.class" `
+  --classfiles "target/test-classes/apitests/data/TestDataLoader.class" `
+  --classfiles "target/test-classes/apitests/hooks/AuthenticationHooks.class" `
+  --sourcefiles "src/test/java" `
+  --html "target/site/jacoco-helpers" `
+  --name "Sparta API test framework helpers"
+```
+
+**macOS or Linux**
+
+```bash
+curl -fsSL "https://repo.maven.apache.org/maven2/org/jacoco/org.jacoco.cli/0.8.16/org.jacoco.cli-0.8.16-nodeps.jar" \
+  -o target/jacococli-0.8.16-nodeps.jar
+
+java -jar target/jacococli-0.8.16-nodeps.jar report target/jacoco.exec \
+  --classfiles target/test-classes/apitests/config/ApiConfig.class \
+  --classfiles target/test-classes/apitests/data/TestDataLoader.class \
+  --classfiles target/test-classes/apitests/hooks/AuthenticationHooks.class \
+  --sourcefiles src/test/java \
+  --html target/site/jacoco-helpers \
+  --name "Sparta API test framework helpers"
+```
+
 Run the Cucumber API scenarios against the running Docker API:
+
+**Windows PowerShell**
 
 ```powershell
 .\mvnw.cmd --batch-mode -Dtest=CucumberTestRunner test
 ```
 
-On macOS or Linux, use `./mvnw` in place of `.\mvnw.cmd`.
+**macOS or Linux**
+
+```bash
+./mvnw --batch-mode -Dtest=CucumberTestRunner test
+```
 
 The Cucumber scenarios may report failures that match known API defects. Review the defect log to distinguish those from framework failures.
 
@@ -92,9 +139,9 @@ The Cucumber scenarios may report failures that match known API defects. Review 
 - Cucumber HTML: `target/cucumber.html`
 - Cucumber JSON: `target/cucumber.json`
 - Unit test results: `target/surefire-reports/`
-- JaCoCo coverage: `target/site/jacoco/index.html`
+- JaCoCo helper coverage: `target/site/jacoco-helpers/index.html`
 
-GitHub Actions runs the unit tests and coverage check for pull requests to `master`. Cucumber API tests are run locally because they need the Docker API and credentials.
+GitHub Actions runs the unit tests for pull requests to `master`. The required status check is named **Unit tests and coverage**. Cucumber API tests are run locally because they need the Docker API and credentials.
 
 ## Contributing
 
