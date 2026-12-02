@@ -71,19 +71,68 @@ export API_PASSWORD="<your-test-password>"
 
 ## Run the tests
 
-Run unit tests and generate the JaCoCo coverage report:
+Run the unit tests and collect JaCoCo coverage data:
+
+**Windows PowerShell**
 
 ```powershell
 .\mvnw.cmd --batch-mode clean verify
 ```
 
+**macOS or Linux**
+
+```bash
+./mvnw --batch-mode clean verify
+```
+
+The framework helper classes are under `src/test/java`, so the standard Maven JaCoCo HTML report does not include them. Generate the helper coverage report with the JaCoCo CLI after `clean verify`.
+
+**Windows PowerShell**
+
+```powershell
+Invoke-WebRequest -Uri "https://repo.maven.apache.org/maven2/org/jacoco/org.jacoco.cli/0.8.16/org.jacoco.cli-0.8.16-nodeps.jar" -OutFile "target/jacoco-cli-0.8.16-nodeps.jar" -UseBasicParsing
+
+java -jar "target/jacoco-cli-0.8.16-nodeps.jar" report "target/jacoco.exec" `
+  --classfiles "target/test-classes/apitests/config/ApiConfig.class" `
+  --classfiles "target/test-classes/apitests/data/TestDataLoader.class" `
+  --classfiles "target/test-classes/apitests/hooks/AuthenticationHooks.class" `
+  --sourcefiles "src/test/java" `
+  --html "target/site/jacoco-helpers" `
+  --name "Sparta API test framework helpers"
+```
+
+**macOS or Linux**
+
+```bash
+curl -fsSL "https://repo.maven.apache.org/maven2/org/jacoco/org.jacoco.cli/0.8.16/org.jacoco.cli-0.8.16-nodeps.jar" \
+  -o target/jacoco-cli-0.8.16-nodeps.jar
+
+java -jar target/jacoco-cli-0.8.16-nodeps.jar report target/jacoco.exec \
+  --classfiles target/test-classes/apitests/config/ApiConfig.class \
+  --classfiles target/test-classes/apitests/data/TestDataLoader.class \
+  --classfiles target/test-classes/apitests/hooks/AuthenticationHooks.class \
+  --sourcefiles src/test/java \
+  --html target/site/jacoco-helpers \
+  --name "Sparta API test framework helpers"
+```
+
+This report covers the helper classes listed above. Open `target/site/jacoco-helpers/index.html` to view it.
+
 Run the Cucumber API scenarios against the running Docker API:
+
+**Windows PowerShell**
 
 ```powershell
 .\mvnw.cmd --batch-mode -Dtest=CucumberTestRunner test
 ```
 
-On macOS or Linux, use `./mvnw` in place of `.\mvnw.cmd`.
+**macOS or Linux**
+
+```bash
+./mvnw --batch-mode -Dtest=CucumberTestRunner test
+```
+
+Run the Cucumber command after `clean verify` and the JaCoCo report command. The `clean` step removes the `target/` directory, including reports from earlier runs.
 
 The Cucumber scenarios may report failures that match known API defects. Review the defect log to distinguish those from framework failures.
 
@@ -92,7 +141,7 @@ The Cucumber scenarios may report failures that match known API defects. Review 
 - Cucumber HTML: `target/cucumber.html`
 - Cucumber JSON: `target/cucumber.json`
 - Unit test results: `target/surefire-reports/`
-- JaCoCo coverage: `target/site/jacoco/index.html`
+- JaCoCo helper coverage: `target/site/jacoco-helpers/index.html`
 
 GitHub Actions runs the unit tests and coverage check for pull requests to `master`. Cucumber API tests are run locally because they need the Docker API and credentials.
 
