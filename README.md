@@ -117,7 +117,6 @@ java -jar target/jacoco-cli-0.8.16-nodeps.jar report target/jacoco.exec \
 ```
 
 This report covers the helper classes listed above. Open `target/site/jacoco-helpers/index.html` to view it.
-
 Run the Cucumber API scenarios against the running Docker API:
 
 **Windows PowerShell**
@@ -133,7 +132,6 @@ Run the Cucumber API scenarios against the running Docker API:
 ```
 
 Run the Cucumber command after `clean verify` and the JaCoCo report command. The `clean` step removes the `target/` directory, including reports from earlier runs.
-
 The Cucumber scenarios may report failures that match known API defects. Review the defect log to distinguish those from framework failures.
 
 ## Find the reports
